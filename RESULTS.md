@@ -9,7 +9,7 @@ npm ci
 npm test
 ```
 
-The latest local export run used Node.js 26.9.0 on macOS and returned 48 passed and 0 failed. GitHub Actions is configured for Node.js 20, 22, and 24, but this pre-publication export has no public CI receipt yet. These 48 tests cover:
+The local suite passed all 52 tests on Node.js 26.9.0 on macOS, including four tests for the local override for searches and listing details, offline replay, robots.txt enforcement and access denials. GitHub Actions is configured for Node.js 20, 22, and 24. The original 48 tests cover the following areas.
 
 - input validation, URL construction, typed errors, and bounded redirects;
 - public-page deferred-state extraction and search/listing normalization;
@@ -19,7 +19,7 @@ The latest local export run used Node.js 26.9.0 on macOS and returned 48 passed 
 
 The suite is offline. Network behavior is represented by injected responses and a loopback HTTP server. CLI cases run the real executable as a subprocess. The two HTML files under `test/fixtures` are deliberately small, labelled synthetic documents. They cover the regression where ordinary reCAPTCHA configuration must not be mistaken for a rendered challenge page when usable deferred data exists.
 
-The source project's suite also had 48 tests, but the public suite is not claimed to be byte-for-byte identical. One regression previously read four private saved pages. The export replaces those pages with two synthetic fixtures and keeps the provider-level generated-payload assertion. No raw private page capture, screenshot, browser receipt, chat, or runtime telemetry is included.
+The original source project's suite also had 48 tests, but the public suite is not claimed to be byte-for-byte identical. One regression previously read four private saved pages. The export replaces those pages with two synthetic fixtures and keeps the provider-level generated-payload assertion. No raw private page capture, screenshot, browser receipt, chat, or runtime telemetry is included.
 
 ## Private packet-reading study
 

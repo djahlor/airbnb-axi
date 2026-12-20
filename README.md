@@ -57,6 +57,12 @@ Required conditions must be `met` before a stay enters a verified shortlist. `un
 
 The provider respects robots rules by default. `--ignore-robots` is an explicit option inherited from the upstream interface. It does not bypass authentication, access denials, or challenge pages.
 
+### Local robots.txt setting
+
+The default installation follows robots.txt. Set `ignoreRobots` to the JSON boolean `true` in `~/.config/airbnb-axi/config.json` to apply the override to every live search, page and listing lookup on this machine. Offline replay makes no requests. Run `airbnb-axi doctor` to check the setting. Use `--respect-robots` to turn the override off for one command.
+
+The setting only controls the client's robots.txt check. Login requirements, access denials, rate limits and challenges still stop retrieval.
+
 ## Test
 
 ```sh
@@ -65,7 +71,7 @@ npm test
 npm pack --dry-run
 ```
 
-The public suite contains 48 offline tests. It uses generated payloads, two clearly synthetic HTML fixtures, stubbed network responses, loopback HTTP transport, and CLI subprocesses. It makes no live Airbnb request. GitHub Actions is configured to run the suite on Node.js 20, 22, and 24. See [RESULTS.md](RESULTS.md) for the method and limits.
+The public suite contains 52 offline tests. It uses generated payloads, two clearly synthetic HTML fixtures, stubbed network responses, loopback HTTP transport, and CLI subprocesses. It makes no live Airbnb request. GitHub Actions is configured to run the suite on Node.js 20, 22, and 24. See [RESULTS.md](RESULTS.md) for the method and limits.
 
 ## License
 
