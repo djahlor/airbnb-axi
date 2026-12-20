@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 
 import { AirbnbAxiError, InputError } from "../lib/errors.mjs";
 import { createProvider, parseReplayInput } from "../lib/provider.mjs";
+import { ignoreRobotsByDefault } from "../lib/settings.mjs";
 
 const HELP = `airbnb-axi: evidence-preserving Airbnb search and listing parser
 
@@ -28,9 +29,13 @@ Search options:
 Shared options:
   --from-file <capture|html> replay without network access
   --ignore-robots            explicit robots.txt override
+  --respect-robots           honor robots.txt for this request, overriding local settings
   --raw                      include decoded source payloads in output
   --save <capture.json>      save response evidence, including source HTML
   --json                     emit complete JSON
+
+All live requests use the ignoreRobots preference in ~/.config/airbnb-axi/config.json.
+Run airbnb-axi doctor to see the local setting.
 
 The Airbnb price filter basis is unverified by the public page payload. Returned price
 labels retain Airbnb's own wording; fee and tax completeness remains unknown unless explicitly stated.`;
@@ -44,7 +49,7 @@ const VALUE_FLAGS = new Map([
   ["--save", "save"], ["--from-file", "fromFile"], ["--requirements", "requirements"],
 ]);
 const NUMBER_FIELDS = new Set(["adults", "children", "infants", "pets", "minPrice", "maxPrice", "pages"]);
-const BOOLEAN_FLAGS = new Map([["--json", "json"], ["--raw", "raw"], ["--ignore-robots", "ignoreRobots"]]);
+const BOOLEAN_FLAGS = new Map([["--json", "json"], ["--raw", "raw"], ["--ignore-robots", "ignoreRobots"], ["--respect-robots", "respectRobots"]]);
 
 function parseArgs(argv) {
   const options = {};
@@ -75,6 +80,11 @@ function parseArgs(argv) {
     }
     if (token.startsWith("--")) throw new InputError(`Unknown option: ${token}`, { code: "UNKNOWN_OPTION" });
     positional.push(token);
+  }
+  if (options.respectRobots) {
+    if (options.ignoreRobots) throw new InputError("Choose only one robots.txt option.", { code: "CONFLICTING_ROBOTS_FLAGS" });
+    options.ignoreRobots = false;
+    delete options.respectRobots;
   }
   return { positional, options };
 }
@@ -190,10 +200,11 @@ async function run(argv) {
       node: process.version,
       fetch: typeof globalThis.fetch === "function",
       provider: "public Airbnb page payloads",
+      ignoreRobots: await ignoreRobotsByDefault(),
       networkChecked: false,
       note: "doctor performs no Airbnb request.",
     };
-    process.stdout.write(options.json ? `${JSON.stringify(report, null, 2)}\n` : `airbnb-axi ${report.ok ? "ready" : "not ready"}\nNode ${report.node}; fetch ${report.fetch ? "available" : "missing"}; network not checked\n`);
+    process.stdout.write(options.json ? `${JSON.stringify(report, null, 2)}\n` : `airbnb-axi ${report.ok ? "ready" : "not ready"}\nNode ${report.node}; fetch ${report.fetch ? "available" : "missing"}; network not checked\nRobots.txt override for all live requests: ${report.ignoreRobots ? "on" : "off"}\n`);
     if (!report.ok) process.exitCode = 1;
     return;
   }
